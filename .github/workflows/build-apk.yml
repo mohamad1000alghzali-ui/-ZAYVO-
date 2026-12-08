@@ -13,14 +13,14 @@ permissions:
 
 jobs:
   build:
-    name: Build Android APK
+    name: Build ZAYVO Android
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout project
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Java 17
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -32,31 +32,21 @@ jobs:
           gradle-version: '8.9'
 
       - name: Extract project
-        run: |
-          unzip -q ZAYVO-Android-Project.zip
-          ls -la ZAYVO-Android
-          
-      - name: Create Java and Kotlin compatibility settings
-        run: |
-          cat > fix-versions.gradle <<'EOF'
-          allprojects {
-              tasks.withType(org.gradle.api.tasks.compile.JavaCompile).configureEach {
-                  sourceCompatibility = '17'
-                  targetCompatibility = '17'
-              }
+        run: unzip -q ZAYVO-Android-Project.zip
 
-              tasks.matching {
-                  it.name.toLowerCase().contains('kotlin')
-              }.configureEach {
-                  if (it.hasProperty('kotlinOptions')) {
-                      it.kotlinOptions.jvmTarget = '17'
-                  }
-              }
-          }
-          EOF
+      - name: Fix Kotlin JVM target
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          p = Path("ZAYVO-Android/app/build.gradle")
+          s = p.read_text()
+          s = re.sub(r"""jvmTarget\s*=\s*(['"])17\1""", 'jvmTarget = "1.8"', s)
+          p.write_text(s)
+          PY
 
       - name: Build APK
-        run: gradle -I fix-versions.gradle -p ZAYVO-Android assembleDebug
+        run: gradle -p ZAYVO-Android assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
