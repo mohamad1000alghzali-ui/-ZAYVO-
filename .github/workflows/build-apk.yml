@@ -43,32 +43,30 @@ jobs:
           gradle.beforeProject { p ->
 
               p.plugins.withId("com.android.application") {
-                  p.afterEvaluate {
-                      def android = p.extensions.findByName("android")
-                      android.compileOptions.sourceCompatibility = JavaVersion.VERSION_17
-                      android.compileOptions.targetCompatibility = JavaVersion.VERSION_17
+                  def android = p.extensions.findByName("android")
+                  android.compileOptions {
+                      sourceCompatibility = JavaVersion.VERSION_17
+                      targetCompatibility = JavaVersion.VERSION_17
                   }
               }
 
               p.plugins.withId("com.android.library") {
-                  p.afterEvaluate {
-                      def android = p.extensions.findByName("android")
-                      android.compileOptions.sourceCompatibility = JavaVersion.VERSION_17
-                      android.compileOptions.targetCompatibility = JavaVersion.VERSION_17
+                  def android = p.extensions.findByName("android")
+                  android.compileOptions {
+                      sourceCompatibility = JavaVersion.VERSION_17
+                      targetCompatibility = JavaVersion.VERSION_17
                   }
               }
 
-              p.afterEvaluate {
-                  p.tasks.withType(JavaCompile).configureEach {
-                      sourceCompatibility = "17"
-                      targetCompatibility = "17"
-                  }
+              p.tasks.withType(JavaCompile).configureEach {
+                  sourceCompatibility = "17"
+                  targetCompatibility = "17"
+              }
 
-                  p.tasks.configureEach { task ->
-                      if (task.class.name.contains("KotlinCompile")) {
-                          if (task.hasProperty("kotlinOptions")) {
-                              task.kotlinOptions.jvmTarget = "17"
-                          }
+              p.tasks.configureEach { task ->
+                  if (task.class.name.contains("KotlinCompile")) {
+                      if (task.hasProperty("kotlinOptions")) {
+                          task.kotlinOptions.jvmTarget = "17"
                       }
                   }
               }
@@ -76,9 +74,7 @@ jobs:
           EOF
 
       - name: Build APK
-        run: |
-          gradle -I "$GITHUB_WORKSPACE/fix-versions.gradle" \
-            -p ZAYVO-Android assembleDebug
+        run: gradle -I "$GITHUB_WORKSPACE/fix-versions.gradle" -p ZAYVO-Android assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
