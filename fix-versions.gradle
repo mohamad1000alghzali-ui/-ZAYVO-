@@ -1,0 +1,38 @@
+
+import org.gradle.api.JavaVersion
+import org.gradle.api.tasks.compile.JavaCompile
+
+gradle.beforeProject { project ->
+
+    project.tasks.withType(JavaCompile).configureEach {
+        sourceCompatibility = JavaVersion.VERSION_17.toString()
+        targetCompatibility = JavaVersion.VERSION_17.toString()
+    }
+
+    def configureAndroid = {
+        def android = project.extensions.findByName("android")
+
+        if (android != null) {
+            android.compileOptions {
+                sourceCompatibility = JavaVersion.VERSION_17
+                targetCompatibility = JavaVersion.VERSION_17
+            }
+        }
+    }
+
+    project.plugins.withId("com.android.application") {
+        configureAndroid()
+    }
+
+    project.plugins.withId("com.android.library") {
+        configureAndroid()
+    }
+
+    project.plugins.withId("org.jetbrains.kotlin.android") {
+        project.tasks.configureEach { task ->
+            if (task.hasProperty("kotlinOptions")) {
+                task.kotlinOptions.jvmTarget = "17"
+            }
+        }
+    }
+}
